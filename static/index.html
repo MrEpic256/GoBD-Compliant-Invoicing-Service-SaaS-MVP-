@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoBD-Compliant Invoicing Service</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="background-3d"></div>
+    <div class="container">
+        <header>
+            <div class="header-controls">
+                <div class="language-switcher">
+                    <button class="lang-btn active" data-lang="en" title="English">
+                        <span class="flag">🇬🇧</span>
+                        <span class="lang-label">EN</span>
+                    </button>
+                    <button class="lang-btn" data-lang="uk" title="Українська">
+                        <span class="flag">🇺🇦</span>
+                        <span class="lang-label">UA</span>
+                    </button>
+                    <button class="lang-btn" data-lang="de" title="Deutsch">
+                        <span class="flag">🇩🇪</span>
+                        <span class="lang-label">DE</span>
+                    </button>
+                </div>
+                <div class="theme-switcher">
+                    <button class="theme-btn active" data-theme="purple" title="Purple Dream">🌙</button>
+                    <button class="theme-btn" data-theme="ocean" title="Ocean Wave">🌊</button>
+                    <button class="theme-btn" data-theme="sunset" title="Sunset Glow">🌅</button>
+                    <button class="theme-btn" data-theme="light" title="Light Mode">☀️</button>
+                    <button class="theme-btn" data-theme="dark" title="Dark Mode">🌑</button>
+                </div>
+            </div>
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">📄</div>
+                    <div class="logo-text">
+                        <h1>GoBD Invoicing Service</h1>
+                        <p class="subtitle">Professional German Tax-Compliant Invoice Generation</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-button active" data-tab="invoices">Invoices</button>
+            <button class="tab-button" data-tab="clients">Clients</button>
+            <button class="tab-button" data-tab="profile">Profile</button>
+        </nav>
+
+        <!-- Invoices Tab -->
+        <div id="invoices" class="tab-content active">
+            <div class="section-header">
+                <h2>Invoices</h2>
+                <button class="btn btn-primary" onclick="showCreateInvoiceForm()">+ New Invoice</button>
+            </div>
+            
+            <div id="invoices-list" class="list-container">
+                <p class="loading">Loading invoices...</p>
+            </div>
+
+            <!-- Create Invoice Form Modal -->
+            <div id="invoice-modal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeInvoiceModal()">&times;</span>
+                    <h2>Create New Invoice</h2>
+                    <form id="invoice-form">
+                        <div class="form-group">
+                            <label for="invoice-profile-select">Profile (Your Business) *</label>
+                            <select id="invoice-profile-select" required>
+                                <option value="">Select Profile</option>
+                            </select>
+                            <small style="color: var(--text-secondary); font-size: 0.85rem;">
+                                Which of your businesses is issuing this invoice?
+                            </small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="client-select">Client *</label>
+                            <select id="client-select" required>
+                                <option value="">Select Client</option>
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="invoice-date">Invoice Date *</label>
+                                <input type="date" id="invoice-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="service-date">Service Date *</label>
+                                <input type="date" id="service-date" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tax-rate">Tax Rate (MwSt) *</label>
+                            <select id="tax-rate" required>
+                                <option value="19">19% (Standard)</option>
+                                <option value="7">7% (Reduced)</option>
+                                <option value="0">0% (Export/Exempt)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="pdf-filename">PDF Filename (optional)</label>
+                            <input 
+                                type="text" 
+                                id="pdf-filename" 
+                                placeholder="e.g., consulting_services"
+                                maxlength="50">
+                            <small style="color: var(--text-secondary); font-size: 0.85rem;">
+                                Date and invoice number will be added automatically: filename_2025-01-31_INV-2025-0001.pdf
+                            </small>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Invoice Items *</label>
+                            <div id="invoice-items"></div>
+                            <button type="button" class="btn btn-secondary" onclick="addInvoiceItem()">+ Add Item</button>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" onclick="closeInvoiceModal()">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Create Invoice</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clients Tab -->
+        <div id="clients" class="tab-content">
+            <div class="section-header">
+                <h2>Clients</h2>
+                <button class="btn btn-primary" onclick="showCreateClientForm()">+ New Client</button>
+            </div>
+            
+            <div id="clients-list" class="list-container">
+                <p class="loading">Loading clients...</p>
+            </div>
+
+            <!-- Create Client Form Modal -->
+            <div id="client-modal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeClientModal()">&times;</span>
+                    <h2>Create New Client</h2>
+                    <form id="client-form">
+                        <div class="form-group">
+                            <label for="client-company">Company Name *</label>
+                            <input type="text" id="client-company" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="client-address">Address *</label>
+                            <textarea id="client-address" rows="3" required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="client-contact">Contact Person</label>
+                            <input type="text" id="client-contact">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="client-email">Email</label>
+                            <input type="email" id="client-email">
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" onclick="closeClientModal()">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Create Client</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Tab -->
+        <div id="profile" class="tab-content">
+            <div class="section-header">
+                <h2>User Profile</h2>
+                <div style="display: flex; gap: 10px;">
+                    <select id="profile-selector" style="padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text-primary);">
+                        <option value="">+ New Profile</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="profile-content" class="form-container">
+                <form id="profile-form">
+                    <div class="form-group">
+                        <label for="profile-profile-name">Profile Name *</label>
+                        <input type="text" id="profile-profile-name" placeholder="e.g., My Freelance Business" required>
+                        <small style="color: var(--text-secondary); font-size: 0.85rem;">
+                            Unique name to identify this profile
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profile-name">Name / Company *</label>
+                        <input type="text" id="profile-name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profile-address">Address *</label>
+                        <textarea id="profile-address" rows="3" required></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="profile-steuernummer">Steuernummer</label>
+                            <input type="text" id="profile-steuernummer">
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-ustid">USt-IdNr</label>
+                            <input type="text" id="profile-ustid">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profile-bank">Bank Name</label>
+                        <input type="text" id="profile-bank">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="profile-iban">IBAN *</label>
+                            <input type="text" id="profile-iban" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-bic">BIC</label>
+                            <input type="text" id="profile-bic">
+                        </div>
+                    </div>
+
+                    <div class="form-actions" style="display: flex; gap: 10px; justify-content: space-between;">
+                        <button type="submit" class="btn btn-primary">Save Profile</button>
+                        <button type="button" id="delete-profile-btn" class="btn btn-danger" style="display: none;" onclick="deleteProfile()">🗑️ Delete Profile</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-content">
+                <p id="footer-copyright">© 2025 Freelance Developer. All rights reserved.</p>
+                <div class="footer-links">
+                    <a href="/static/privacy.html" id="link-privacy">Privacy Policy</a>
+                    <a href="/static/terms.html" id="link-terms">Terms of Service</a>
+                    <a href="/static/cookies.html" id="link-cookies">Cookie Policy</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirm-modal" class="modal" style="display: none;">
+        <div class="modal-content confirm-modal-content">
+            <h2 id="confirm-title">Confirm Action</h2>
+            <p id="confirm-message">Are you sure?</p>
+            <div class="form-actions">
+                <button class="btn btn-secondary" onclick="closeConfirmModal(false)">Cancel</button>
+                <button class="btn btn-danger" onclick="closeConfirmModal(true)">Confirm</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/static/i18n.js"></script>
+    <script src="/static/app.js"></script>
+    <script src="/static/cookie-banner.js"></script>
+</body>
+</html>

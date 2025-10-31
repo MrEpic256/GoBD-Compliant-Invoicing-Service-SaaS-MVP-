@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./invoices:/app/invoices
+      - ./invoices.db:/app/invoices.db
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
